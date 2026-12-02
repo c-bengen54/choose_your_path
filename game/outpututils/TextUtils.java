@@ -22,6 +22,71 @@ public class TextUtils {
         //Prevent instantiation.
     }
 
+    public enum fgColor{
+        WBFASTERFG("#000000"),
+
+        BEAR5FG("#2a41d4"),
+
+        BONNIEFG("#75bcff"),
+
+        WILLYFG("#46385c"),
+        
+        MICHAELFG("#563191"),
+        
+        GLAM5FG("#4b67cc"),
+        
+        SPAMFG("#ff42c6"),
+        
+        NEIGHBORFG("#ff932e"),
+        
+        SONICFG("#010745"),
+        
+        LOLBITFG("#7641a3"),
+        
+        REIMUFG("#d40e0b"),
+        
+        MARISAFG("#ffba42"),
+        
+        VFG("#ff2424"),
+        
+        CLANKERFG("#2fa9f5"),
+        
+        LEONFG("#dec58e"),
+        
+        HATERFG("#ff0000"),
+        
+        RODNEYFG("#b81212"),
+        
+        SSJ3FG("#ffcc00");
+        
+        
+        private final String color;
+        
+        fgColor(String color){
+            this.color = color;
+        }
+        
+        public String getColor(){
+            return this.color;
+        }
+    }
+    
+    public enum bgColor{
+        WBFASTERBG("#00FF00"),
+        SPAMBG("#ffcd42"),
+        LOLBITBG("#f58b27");
+        
+        private final String color;
+        
+        bgColor(String color){
+            this.color = color;
+        }
+        
+        public String getColor(){
+            return this.color;
+        }
+    }
+
     /**
      * Prints a message one character at a time with a default delay of 50
      * milliseconds between characters.
@@ -195,6 +260,53 @@ public class TextUtils {
 
         return colorizeString(messageString, red, green, blue);
     }
+
+    /**
+     * Wraps a string in a 24-bit foreground color, given as a hex code, followed
+     * by a reset code.
+     *
+     * <p>The hex codes must contain exactly six hex digits (for example
+     * {@code "#FF8800"} or {@code "ff8800"}). Three-digit shorthand such as
+     * {@code "#F80"} is not supported.
+     *
+     * @param messageString the text to color
+     * @param fgHexCode       the color as {@code RRGGBB}, with or without a leading
+     *                        {@code #}; must not be {@code null}
+     * @param bgHexCode       the color as {@code RRGGBB}, with or without a leading
+     *                        {@code #}; must not be {@code null}
+     * @return the colorized string, ready to print
+     * @throws IllegalArgumentException if the hex code (excluding any {@code #})
+     *                                  is not six characters long, or contains
+     *                                  characters that are not hex digits
+     *                                  ({@link NumberFormatException} is a
+     *                                  subclass of this exception).
+     *                                  throws if {@code hexCode} is {@code null}
+     */
+    public static final String colorizeString(String messageString, String fgHexCode, String bgHexCode) throws IllegalArgumentException{
+        if (fgHexCode == null || bgHexCode == null){
+            throw new IllegalArgumentException("Hexcode parameters cannot be null.");
+        }
+        String cleanFGHex = fgHexCode.startsWith("#") ? fgHexCode.substring(1) : fgHexCode;
+        String cleanBGHex = bgHexCode.startsWith("#") ? bgHexCode.substring(1) : bgHexCode;
+        
+        int fgRed = Integer.parseInt(cleanFGHex.substring(0, 2), 16);
+
+        int fgGreen = Integer.parseInt(cleanFGHex.substring(2, 4), 16);
+
+        int fgBlue = Integer.parseInt(cleanFGHex.substring(4, 6), 16);
+
+        validateRGB(fgRed, fgGreen, fgBlue);
+        
+        int bgRed = Integer.parseInt(cleanBGHex.substring(0, 2), 16);
+
+        int bgGreen = Integer.parseInt(cleanBGHex.substring(2, 4), 16);
+
+        int bgBlue = Integer.parseInt(cleanBGHex.substring(4, 6), 16);
+
+        validateRGB(bgRed, bgGreen, bgBlue);
+        
+        return colorizeString(messageString, fgRed, fgGreen, fgBlue, bgRed, bgGreen, bgBlue);
+    }
     
     /**
      * Wraps a string in a 24-bit color foreground and background color escape codes, 
@@ -235,12 +347,6 @@ public class TextUtils {
 
         for (String part: formatterParts){
             int ansiCode = Integer.parseInt(part.trim());
-            
-            /* 
-            System.out.println(ansiCode);
-            Object code = ansiCode;
-            System.out.println(code.getClass().getSimpleName());
-            */
 
             if (!(ansiCode != 1 
                 || ansiCode != 2
@@ -256,5 +362,23 @@ public class TextUtils {
         }
 
         return String.format("\u001B[%s38;2;%d;%d;%dm\u001B[48;2;%d;%d;%dm%s%s", formatter, fgRed, fgGreen, fgBlue, bgRed, bgGreen, bgBlue, messageString, RESET);
+    }
+
+    public static void dialogue(String name,  String dialogue, String hexFG, String hexBG) throws InterruptedException{
+        System.out.printf("%s\n", TextUtils.colorizeString(name+":", hexFG, hexBG));
+        Thread.sleep(500);
+        typewriterText(dialogue+"\n");
+        Thread.sleep(1000);
+    }
+    
+    public static void dialogue(String name,  String dialogue, String hexFG) throws InterruptedException{
+        System.out.printf("%s\n", TextUtils.colorizeString(name+":", hexFG));
+        Thread.sleep(500);
+        typewriterText(dialogue+"\n", 100);
+        Thread.sleep(1000);
+    }
+
+    public static void clear(){
+        System.out.print("\033[2J\033[3J\033[H");
     }
 }

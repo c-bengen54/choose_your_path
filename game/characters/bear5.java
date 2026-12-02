@@ -30,6 +30,7 @@ public class bear5 implements Combatant {
     private final int maxPower;
     private int money;
     private String location;
+    private int level;
 
     /** Item id to how many the player owns. */
     private final Map<String, Integer> inventory = new LinkedHashMap<>();
@@ -51,15 +52,18 @@ public class bear5 implements Combatant {
      * @param location  the starting location; must not be null
      * @throws IllegalArgumentException if any argument is invalid
      */
-    public bear5(int maxHealth, int maxPower, String location) {
+    public bear5(int maxHealth, int maxPower, String location, int level) {
         if (maxHealth <= 0) {
             throw new IllegalArgumentException("Max health must be positive.");
         }
         requireNonNegative(maxPower, "max power");
+        requireNonNegative(maxHealth, "max health");
+        requireNonNegative(level, "level");
         this.maxHealth = maxHealth;
         this.health = maxHealth;
         this.maxPower = maxPower;
         this.power = maxPower;
+        this.level = level;
         this.location = requireId(location);
     }
 
@@ -395,7 +399,7 @@ public class bear5 implements Combatant {
      */
     public record SaveData(
         int health, int maxHealth, int power, int maxPower, int money,
-        String location, Map<String, Integer> inventory,
+        int level, String location, Map<String, Integer> inventory,
         List<String> party, Set<String> knownMoves,
         Map<String, Integer> statuses
     ) {
@@ -413,7 +417,7 @@ public class bear5 implements Combatant {
     */
     public SaveData toSaveData() {
         return new SaveData(
-            health, maxHealth, power, maxPower, money, location,
+            health, maxHealth, power, maxPower, money, level, location,
             inventory, party, knownMoves, statuses
         );
     }
@@ -430,7 +434,7 @@ public class bear5 implements Combatant {
      */
     public static bear5 fromSaveData(SaveData data) {
         Objects.requireNonNull(data, "data");
-        bear5 p = new bear5(data.maxHealth(), data.maxPower(), data.location());
+        bear5 p = new bear5(data.maxHealth(), data.maxPower(), data.location(), data.level());
 
         if (data.health() < 0 || data.health() > data.maxHealth()) {
             throw new IllegalArgumentException("Saved health is out of range.");
@@ -443,6 +447,7 @@ public class bear5 implements Combatant {
         p.health = data.health();
         p.power = data.power();
         p.money = data.money();
+        p.level = data.level();
 
         for (Map.Entry<String, Integer> entry : data.inventory().entrySet()) {
             ItemRegistry.get(entry.getKey());   // fails early on unknown item ids
