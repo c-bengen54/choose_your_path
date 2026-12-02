@@ -91,4 +91,22 @@ public class Sprite {
             e.printStackTrace();
         }
     }
+
+    public void terminalOutput(int sizePX){
+        ImageProtocol.Protocol protocol = ImageProtocol.detectProtocol();
+        if (protocol != ImageProtocol.Protocol.ITERM2) {
+            return;
+        }
+
+        try{
+            byte[] imageBytes = Files.readAllBytes(Path.of(filePath));
+
+            String base64 = Base64.getEncoder().encodeToString(imageBytes);
+
+            System.out.printf("\033]1337;File=inline=1;width=%d%%;height=auto;preserveAspectRatio=1:%s\n", sizePX, base64);
+            
+        } catch (IOException e){
+            e.printStackTrace();
+        }
+    }
 }
