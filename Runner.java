@@ -57,7 +57,7 @@ public class Runner {
 
         bear5.learnMove("lunge");             
         bear5.learnMove("wall_buster");
-        /*
+        
         TextUtils.dialogue("\nWB Faster", "Hello. Play my game.exe.", TextUtils.fgColor.WBFASTERFG.getColor(), TextUtils.bgColor.WBFASTERBG.getColor());
         TextUtils.typewriterText("We finally got the funding to feed more underpaid workers so now they finished the rest of the game.");
         Thread.sleep(1000);
@@ -584,8 +584,8 @@ public class Runner {
         TextUtils.dialogue("\nC \"Game Master\" B", "Like, life changingly important.", TextUtils.fgColor.GAME.getColor(), TextUtils.bgColor.GAME.getColor());
         TextUtils.dialogue("\nC \"Game Master\" B", "Will you chase after Michael Afternoon?. (Yes -> 1 | No -> 2)", TextUtils.fgColor.GAME.getColor(), TextUtils.bgColor.GAME.getColor());
         System.out.print("\033[5m>\033[0m ");
-        */
-        int response = sc.nextInt();
+        
+        response = sc.nextInt();
         sc.nextLine();
         TextUtils.dialogue("\nC \"Game Master\" B", "So be it.", TextUtils.fgColor.GAME.getColor(), TextUtils.bgColor.GAME.getColor());
         System.out.print("\033[5m>\033[0m ");
