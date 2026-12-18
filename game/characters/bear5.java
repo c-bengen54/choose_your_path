@@ -1,5 +1,6 @@
 package characters;
-
+import combat.Skill;
+import combat.SkillRegistry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -31,6 +32,9 @@ public class bear5 implements Combatant {
     private int money;
     private String location;
     private int level;
+    private int xp;
+    private final int maxXP = 250;
+    private int damageLevel;
 
     /** Item id to how many the player owns. */
     private final Map<String, Integer> inventory = new LinkedHashMap<>();
@@ -52,7 +56,7 @@ public class bear5 implements Combatant {
      * @param location  the starting location; must not be null
      * @throws IllegalArgumentException if any argument is invalid
      */
-    public bear5(int maxHealth, int maxPower, String location, int level) {
+    public bear5(int maxHealth, int maxPower, String location, int level, int xp, int damageLevel) {
         if (maxHealth <= 0) {
             throw new IllegalArgumentException("Max health must be positive.");
         }
@@ -65,6 +69,8 @@ public class bear5 implements Combatant {
         this.power = maxPower;
         this.level = level;
         this.location = requireId(location);
+        this.xp = xp;
+        this.damageLevel = damageLevel;
     }
 
     /**
@@ -244,14 +250,22 @@ public class bear5 implements Combatant {
         return true;
     }
 
+    public void addXP(int xp) {
+        requireNonNegative(xp, "xp");
+
+        this.xp += xp;
+        while (this.xp >= maxXP) { this.xp -= maxXP; level++; damageLevel += 10;}
+    }
+
     /**
      * Teaches the player a special move.
      *
-     * @param moveId the move's id
+     * @param moveId the move's id; it must be registered in the {@link SkillRegistry}
+     * @throws IllegalArgumentException if no skill has that id
      * @return {@code true} if it was newly learned, {@code false} if already known
      */
     public boolean learnMove(String moveId) {
-        return knownMoves.add(requireId(moveId));
+        return knownMoves.add(moveId);
     }
 
     /** Returns whether the player has learned the move with this id. 
@@ -331,7 +345,13 @@ public class bear5 implements Combatant {
      * 
      * @return the amount of money the player currently has
      */
-    public int getMoney()      { return money; }
+    public int getMoney()   { return money; }
+
+    public int getLevel()   { return level; }
+
+    public int getXP()  { return xp;}
+
+    public int getDamage() { return damageLevel; }
 
     /**
      * Get the current location the player is at
@@ -366,20 +386,26 @@ public class bear5 implements Combatant {
         return Collections.unmodifiableList(party);
     }
 
-    /** Returns a read-only view of the learned move ids. 
-     * 
-     * @return an unmodifiable set of all known move ids
-    */
-    public Set<String> getKnownMoves() {
-        return Collections.unmodifiableSet(knownMoves);
-    }
-
     /** Returns a read-only view of active statuses (name to turns remaining). 
      * 
      * @return an unmodifiable map of active statuses and their remaining turns
     */
     public Map<String, Integer> getStatuses() {
         return Collections.unmodifiableMap(statuses);
+    }
+
+    /** Returns the learned moves, in the order they were learned. */
+    public List<Skill> getKnownMoves() {
+        List<Skill> moves = new ArrayList<>();
+        for (String id : knownMoves) {
+            moves.add(SkillRegistry.get(id));
+        }
+        return moves;
+    }
+
+    /** Returns a read-only view of the learned move ids. */
+    public Set<String> getKnownMoveIds() {
+        return Collections.unmodifiableSet(knownMoves);
     }
 
     /**
@@ -391,6 +417,8 @@ public class bear5 implements Combatant {
      * @param power amount of power to be saved
      * @param maxPower maximal amount of power to be saved
      * @param money amount of money to be saved
+     * @param level characters current level
+     * @param xp the amount of xp the character currently has
      * @param location location id to be saved
      * @param inventory inventory to be saved
      * @param party party members to be saved
@@ -399,14 +427,14 @@ public class bear5 implements Combatant {
      */
     public record SaveData(
         int health, int maxHealth, int power, int maxPower, int money,
-        int level, String location, Map<String, Integer> inventory,
+        int level, int xp, int damageLevel, String location, Map<String, Integer> inventory,
         List<String> party, Set<String> knownMoves,
         Map<String, Integer> statuses
     ) {
         public SaveData {
             inventory = Map.copyOf(inventory);
             party = List.copyOf(party);
-            knownMoves = Set.copyOf(knownMoves);
+            knownMoves = Collections.unmodifiableSet(new LinkedHashSet<>(knownMoves));
             statuses = Map.copyOf(statuses);
         }
     }
@@ -417,7 +445,7 @@ public class bear5 implements Combatant {
     */
     public SaveData toSaveData() {
         return new SaveData(
-            health, maxHealth, power, maxPower, money, level, location,
+            health, maxHealth, power, maxPower, money, level, xp, damageLevel, location,
             inventory, party, knownMoves, statuses
         );
     }
@@ -434,7 +462,7 @@ public class bear5 implements Combatant {
      */
     public static bear5 fromSaveData(SaveData data) {
         Objects.requireNonNull(data, "data");
-        bear5 p = new bear5(data.maxHealth(), data.maxPower(), data.location(), data.level());
+        bear5 p = new bear5(data.maxHealth(), data.maxPower(), data.location(), data.level(), data.xp(), data.damageLevel());
 
         if (data.health() < 0 || data.health() > data.maxHealth()) {
             throw new IllegalArgumentException("Saved health is out of range.");
@@ -448,6 +476,7 @@ public class bear5 implements Combatant {
         p.power = data.power();
         p.money = data.money();
         p.level = data.level();
+        p.xp = data.xp();
 
         for (Map.Entry<String, Integer> entry : data.inventory().entrySet()) {
             ItemRegistry.get(entry.getKey());   // fails early on unknown item ids

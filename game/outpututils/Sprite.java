@@ -109,4 +109,8 @@ public class Sprite {
             e.printStackTrace();
         }
     }
+
+    public String getFilePath() {
+        return filePath;
+    }
 }

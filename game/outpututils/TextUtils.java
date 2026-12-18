@@ -57,8 +57,13 @@ public class TextUtils {
         
         RODNEYFG("#b81212"),
         
-        SSJ3FG("#ffcc00");
-        
+        SSJ3FG("#ffcc00"),
+
+        BRANISLAVFG("#ff5733"),
+
+        KAIFG("#6f42c1"),
+
+        GAME("#882525");
         
         private final String color;
         
@@ -73,8 +78,16 @@ public class TextUtils {
     
     public enum bgColor{
         WBFASTERBG("#00FF00"),
+
         SPAMBG("#ffcd42"),
-        LOLBITBG("#f58b27");
+        
+        LOLBITBG("#f58b27"),
+        
+        BRANISLAVBG("#2e86ab"),
+
+        KAIBG("#ffc107"),
+
+        GAME("#000000");
         
         private final String color;
         
@@ -379,6 +392,6 @@ public class TextUtils {
     }
 
     public static void clear(){
-        System.out.print("\033[2J\033[3J\033[H");
-    }
+        System.out.println("\033[2J\033[3J\033[H");
+    }    
 }
